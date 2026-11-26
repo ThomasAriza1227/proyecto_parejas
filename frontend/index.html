@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Droguería Salud Vital - Inventario</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="navbar-brand">
+            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M2 12h20" />
+            </svg>
+            <div>
+                <h1>Droguería Salud Vital</h1>
+                <span class="subtitle">ADSO - Ficha 3409609</span>
+            </div>
+        </div>
+
+        <nav class="navbar-links">
+            <button type="button" class="nav-btn active" data-filter="todos">Todos</button>
+            <button type="button" class="nav-btn" data-filter="venta_libre">Venta Libre</button>
+            <button type="button" class="nav-btn" data-filter="bajo_formula">Bajo Fórmula</button>
+            <button type="button" id="btn-ir-registro" class="nav-btn nav-highlight">Registrar Medicamento</button>
+            <div class="counter-badge" id="contador-total">0 Medicamentos</div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <aside class="form-panel" id="seccion-formulario">
+            <h2>Nuevo Medicamento</h2>
+            <form id="form-medicamento">
+                <div class="form-group">
+                    <label for="nombre">Nombre del Medicamento</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Acetaminofén 500mg" required
+                        minlength="2" />
+                </div>
+
+                <div class="form-group">
+                    <label for="laboratorio">Laboratorio</label>
+                    <input type="text" id="laboratorio" name="laboratorio" placeholder="Ej. Genfar" required
+                        minlength="2" />
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio (COP)</label>
+                    <input type="number" id="precio" name="precio" placeholder="Ej. 8500" required min="1" step="any" />
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="requiere_formula" name="requiere_formula" />
+                    <label for="requiere_formula">Requiere fórmula médica</label>
+                </div>
+
+                <button type="submit" class="btn-submit">Guardar Medicamento</button>
+            </form>
+            <p id="mensaje-estado" class="status-msg" aria-live="polite"></p>
+        </aside>
+
+        <section class="catalog-panel">
+            <div class="catalog-header">
+                <h2 id="titulo-vista">Catálogo Completo</h2>
+                <span id="subtitulo-filtro" class="filter-info">Mostrando todos los registros</span>
+            </div>
+            <div id="grid-medicamentos" class="cards-grid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Proyecto Full-Stack ADSO - Centro de Biotecnología Agropecuaria (SENA)</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
