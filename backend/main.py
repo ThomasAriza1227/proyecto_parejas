@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from bson import ObjectId
@@ -6,13 +7,21 @@ from models import MedicamentoCreate, MedicamentoUpdate, MedicamentoResponse
 
 app = FastAPI(title="API Droguería Salud Vital - ADSO 3409609")
 
+FRONTEND_URL = os.getenv("FRONTEND_URL", "*")
+origins = [FRONTEND_URL] if FRONTEND_URL != "*" else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=origins,
+    allow_credentials=FRONTEND_URL != "*",
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/")
+async def inicio():
+    return {"estado": "ok", "servicio": "API Droguería Salud Vital"}
 
 
 @app.get("/medicamentos", response_model=list[MedicamentoResponse])
