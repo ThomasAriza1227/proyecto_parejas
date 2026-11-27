@@ -1,4 +1,5 @@
-const API_URL = "https://proyecto-parejas.onrender.com";
+const BASE_URL = "https://proyecto-parejas.onrender.com"; // Cámbiala por la URL exacta de tu servicio en Render
+const API_URL = `${BASE_URL}/medicamentos`;
 
 let medicamentosCache = [];
 let filtroActual = "todos";
@@ -75,13 +76,17 @@ async function obtenerMedicamentos() {
   try {
     const respuesta = await fetch(API_URL);
     if (!respuesta.ok) throw new Error("Error al consultar la API");
-    medicamentosCache = await respuesta.json();
+    const data = await respuesta.json();
+    medicamentosCache = Array.isArray(data) ? data : [];
     actualizarContador();
     renderizarTarjetas();
   } catch (error) {
+    medicamentosCache = [];
+    actualizarContador();
+    renderizarTarjetas();
     gridMedicamentos.innerHTML = `
       <div class="empty-state">
-        No se pudo conectar con el servidor FastAPI en ${API_URL}. Verifica que el backend esté activo.
+        No se pudo conectar con el servidor FastAPI en ${API_URL}. Verifica que el backend en Render esté activo.
       </div>
     `;
   }
