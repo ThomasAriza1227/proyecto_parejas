@@ -11,9 +11,7 @@
 <body>
     <header class="navbar">
         <div class="navbar-brand">
-            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2v20M2 12h20" />
-            </svg>
+            <img src="assets/img/logo.png" alt="Logo Droguería Salud Vital" class="brand-logo" />
             <div>
                 <h1>Droguería Salud Vital</h1>
                 <span class="subtitle">ADSO - Ficha 3409609</span>
@@ -30,37 +28,7 @@
     </header>
 
     <main class="container">
-        <aside class="form-panel" id="seccion-formulario">
-            <h2>Nuevo Medicamento</h2>
-            <form id="form-medicamento">
-                <div class="form-group">
-                    <label for="nombre">Nombre del Medicamento</label>
-                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Acetaminofén 500mg" required
-                        minlength="2" />
-                </div>
-
-                <div class="form-group">
-                    <label for="laboratorio">Laboratorio</label>
-                    <input type="text" id="laboratorio" name="laboratorio" placeholder="Ej. Genfar" required
-                        minlength="2" />
-                </div>
-
-                <div class="form-group">
-                    <label for="precio">Precio (COP)</label>
-                    <input type="number" id="precio" name="precio" placeholder="Ej. 8500" required min="1" step="any" />
-                </div>
-
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="requiere_formula" name="requiere_formula" />
-                    <label for="requiere_formula">Requiere fórmula médica</label>
-                </div>
-
-                <button type="submit" class="btn-submit">Guardar Medicamento</button>
-            </form>
-            <p id="mensaje-estado" class="status-msg" aria-live="polite"></p>
-        </aside>
-
-        <section class="catalog-panel">
+        <section class="catalog-panel" id="seccion-catalogo">
             <div class="catalog-header">
                 <h2 id="titulo-vista">Catálogo Completo</h2>
                 <span id="subtitulo-filtro" class="filter-info">Mostrando todos los registros</span>
@@ -68,6 +36,48 @@
             <div id="grid-medicamentos" class="cards-grid"></div>
         </section>
     </main>
+
+    <div class="modal-overlay oculto" id="seccion-formulario" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="titulo-modal">Nuevo Medicamento</h2>
+                <button type="button" id="btn-cerrar-modal" class="btn-close-modal" aria-label="Cerrar ventana" disabled>&times;</button>
+            </div>
+
+            <form id="form-medicamento">
+                <div class="form-group">
+                    <label for="nombre">Nombre del Medicamento</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Acetaminofén 500mg" required minlength="2" disabled />
+                </div>
+
+                <div class="form-group">
+                    <label for="laboratorio">Laboratorio</label>
+                    <input type="text" id="laboratorio" name="laboratorio" placeholder="Ej. Genfar" required minlength="2" disabled />
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio (COP)</label>
+                    <input type="number" id="precio" name="precio" placeholder="Ej. 8500" required min="1" step="any" disabled />
+                </div>
+
+                <div class="form-group">
+                    <label for="imagen-url">URL de la Imagen</label>
+                    <input type="url" id="imagen-url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" required disabled />
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="requiere_formula" name="requiere_formula" disabled />
+                    <label for="requiere_formula">Requiere fórmula médica</label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit" disabled>Guardar Medicamento</button>
+                    <button type="button" id="btn-cancelar" class="btn-cancel" disabled>Cancelar / Volver al Catálogo</button>
+                </div>
+            </form>
+            <p id="mensaje-estado" class="status-msg" aria-live="polite"></p>
+        </div>
+    </div>
 
     <footer class="footer">
         <p>Proyecto Full-Stack ADSO - Centro de Biotecnología Agropecuaria (SENA)</p>

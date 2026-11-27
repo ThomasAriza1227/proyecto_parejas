@@ -1,8 +1,10 @@
-const API_URL = "http://127.0.0.1:8000/medicamentos";
+const API_URL = "https://TU-NUEVA-API-SALUD-VITAL.onrender.com/medicamentos";
 
 let medicamentosCache = [];
 let filtroActual = "todos";
 
+const seccionFormulario = document.getElementById("seccion-formulario");
+const seccionCatalogo = document.getElementById("seccion-catalogo");
 const gridMedicamentos = document.getElementById("grid-medicamentos");
 const formMedicamento = document.getElementById("form-medicamento");
 const contadorTotal = document.getElementById("contador-total");
@@ -11,11 +13,54 @@ const tituloVista = document.getElementById("titulo-vista");
 const subtituloFiltro = document.getElementById("subtitulo-filtro");
 const botonesFiltro = document.querySelectorAll(".nav-btn[data-filter]");
 const btnIrRegistro = document.getElementById("btn-ir-registro");
+const btnCancelar = document.getElementById("btn-cancelar");
 
 const formatoMoneda = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "COP",
   maximumFractionDigits: 0,
+});
+
+const btnCerrarModal = document.getElementById("btn-cerrar-modal");
+
+function alternarModoFormulario(mostrar) {
+  const controles = seccionFormulario.querySelectorAll("input, button");
+
+  if (mostrar) {
+    controles.forEach((el) => (el.disabled = false));
+    seccionFormulario.classList.remove("oculto");
+    document.body.style.overflow = "hidden";
+    document.getElementById("nombre").focus();
+  } else {
+    formMedicamento.reset();
+    controles.forEach((el) => (el.disabled = true));
+    seccionFormulario.classList.add("oculto");
+    document.body.style.overflow = "";
+  }
+}
+
+btnIrRegistro.addEventListener("click", () => {
+  alternarModoFormulario(true);
+});
+
+btnCancelar.addEventListener("click", () => {
+  alternarModoFormulario(false);
+});
+
+btnCerrarModal.addEventListener("click", () => {
+  alternarModoFormulario(false);
+});
+
+seccionFormulario.addEventListener("click", (e) => {
+  if (e.target === seccionFormulario) {
+    alternarModoFormulario(false);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !seccionFormulario.classList.contains("oculto")) {
+    alternarModoFormulario(false);
+  }
 });
 
 function mostrarMensaje(texto, esError = false) {
@@ -82,6 +127,12 @@ function renderizarTarjetas() {
       return `
         <article class="card">
           <div>
+            <img
+              src="${med.imagen_url}"
+              alt="${med.nombre}"
+              class="card-img"
+              onerror="this.src='https://via.placeholder.com/300x180?text=Sin+Imagen'"
+            />
             <div class="card-top">
               <h3 class="card-title">${med.nombre}</h3>
               <span class="badge ${badgeClase}">${badgeTexto}</span>
@@ -118,6 +169,7 @@ formMedicamento.addEventListener("submit", async (e) => {
     nombre: document.getElementById("nombre").value.trim(),
     laboratorio: document.getElementById("laboratorio").value.trim(),
     precio: parseFloat(document.getElementById("precio").value),
+    imagen_url: document.getElementById("imagen-url").value.trim(),
     requiere_formula: document.getElementById("requiere_formula").checked,
   };
 
@@ -130,8 +182,7 @@ formMedicamento.addEventListener("submit", async (e) => {
 
     if (!respuesta.ok) throw new Error("No se pudo guardar el medicamento");
 
-    formMedicamento.reset();
-    mostrarMensaje("Medicamento registrado correctamente.");
+    alternarModoFormulario(false);
     await obtenerMedicamentos();
   } catch (error) {
     mostrarMensaje("Error al registrar. Revisa la conexión con el backend.", true);
@@ -163,7 +214,6 @@ async function eliminarMedicamento(id) {
     });
 
     if (!respuesta.ok) throw new Error("Error al eliminar el registro");
-    mostrarMensaje("Medicamento eliminado.");
     await obtenerMedicamentos();
   } catch (error) {
     mostrarMensaje("No se pudo eliminar el medicamento.", true);
@@ -172,6 +222,7 @@ async function eliminarMedicamento(id) {
 
 botonesFiltro.forEach((boton) => {
   boton.addEventListener("click", () => {
+    alternarModoFormulario(false);
     botonesFiltro.forEach((b) => b.classList.remove("active"));
     boton.classList.add("active");
     filtroActual = boton.dataset.filter;
@@ -179,10 +230,8 @@ botonesFiltro.forEach((boton) => {
   });
 });
 
-btnIrRegistro.addEventListener("click", () => {
-  const inputNombre = document.getElementById("nombre");
-  inputNombre.scrollIntoView({ behavior: "smooth", block: "center" });
-  inputNombre.focus();
-});
 
-document.addEventListener("DOMContentLoaded", obtenerMedicamentos);
+document.addEventListener("DOMContentLoaded", () => {
+  alternarModoFormulario(false);
+  obtenerMedicamentos();
+});
