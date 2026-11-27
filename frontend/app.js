@@ -1,4 +1,4 @@
-const API_URL = "https://TU-NUEVA-API-SALUD-VITAL.onrender.com/medicamentos";
+const API_URL = "https://proyecto-parejas.onrender.com";
 
 let medicamentosCache = [];
 let filtroActual = "todos";
