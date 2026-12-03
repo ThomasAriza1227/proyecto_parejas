@@ -20,6 +20,7 @@
 
         <nav class="navbar-links">
             <button type="button" class="nav-btn active" data-filter="todos">Todos</button>
+            <a href="#seccion-aliados" class="nav-link">Servicios Aliados</a>
             <button type="button" class="nav-btn" data-filter="venta_libre">Venta Libre</button>
             <button type="button" class="nav-btn" data-filter="bajo_formula">Bajo Fórmula</button>
             <button type="button" id="btn-ir-registro" class="nav-btn nav-highlight">Registrar Medicamento</button>
@@ -35,34 +36,60 @@
             </div>
             <div id="grid-medicamentos" class="cards-grid"></div>
         </section>
+
+        <section id="seccion-aliados" class="seccion-externa">
+            <div class="encabezado-aliados">
+                <div>
+                    <span class="badge-externo">API Externa Conectada</span>
+                    <h2>Servicios Recomendados (Clínica Veterinaria Huellas)</h2>
+                    <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.
+                    </p>
+                </div>
+                <button id="btn-recargar-aliados" class="btn-secundario" type="button">
+                    Actualizar Aliados
+                </button>
+            </div>
+
+            <div id="estado-aliados" class="mensaje-estado">
+                Conectando con el servidor externo del aliado...
+            </div>
+
+            <div id="contenedor-aliados" class="cards-grid"></div>
+        </section>
     </main>
 
-    <div class="modal-overlay oculto" id="seccion-formulario" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+    <div class="modal-overlay oculto" id="seccion-formulario" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-modal">
         <div class="modal-card">
             <div class="modal-header">
                 <h2 id="titulo-modal">Nuevo Medicamento</h2>
-                <button type="button" id="btn-cerrar-modal" class="btn-close-modal" aria-label="Cerrar ventana" disabled>&times;</button>
+                <button type="button" id="btn-cerrar-modal" class="btn-close-modal" aria-label="Cerrar ventana"
+                    disabled>&times;</button>
             </div>
 
             <form id="form-medicamento">
                 <div class="form-group">
                     <label for="nombre">Nombre del Medicamento</label>
-                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Acetaminofén 500mg" required minlength="2" disabled />
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Acetaminofén 500mg" required
+                        minlength="2" disabled />
                 </div>
 
                 <div class="form-group">
                     <label for="laboratorio">Laboratorio</label>
-                    <input type="text" id="laboratorio" name="laboratorio" placeholder="Ej. Genfar" required minlength="2" disabled />
+                    <input type="text" id="laboratorio" name="laboratorio" placeholder="Ej. Genfar" required
+                        minlength="2" disabled />
                 </div>
 
                 <div class="form-group">
                     <label for="precio">Precio (COP)</label>
-                    <input type="number" id="precio" name="precio" placeholder="Ej. 8500" required min="1" step="any" disabled />
+                    <input type="number" id="precio" name="precio" placeholder="Ej. 8500" required min="1" step="any"
+                        disabled />
                 </div>
 
                 <div class="form-group">
                     <label for="imagen-url">URL de la Imagen</label>
-                    <input type="url" id="imagen-url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" required disabled />
+                    <input type="url" id="imagen-url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg"
+                        required disabled />
                 </div>
 
                 <div class="form-group checkbox-group">
@@ -72,7 +99,8 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn-submit" disabled>Guardar Medicamento</button>
-                    <button type="button" id="btn-cancelar" class="btn-cancel" disabled>Cancelar / Volver al Catálogo</button>
+                    <button type="button" id="btn-cancelar" class="btn-cancel" disabled>Cancelar / Volver al
+                        Catálogo</button>
                 </div>
             </form>
             <p id="mensaje-estado" class="status-msg" aria-live="polite"></p>

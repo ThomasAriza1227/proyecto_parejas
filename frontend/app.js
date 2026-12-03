@@ -1,4 +1,7 @@
-const API_URL = "https://TU-NUEVA-API-SALUD-VITAL.onrender.com/medicamentos";
+const BASE_URL = "https://proyecto-parejas.onrender.com"; // Cámbiala por la URL exacta de tu servicio en Render
+const API_URL = `${BASE_URL}/medicamentos`;
+const API_ALIADO_URL =
+  "https://clinica-vet-huellas-nube.onrender.com/pacientes";
 
 let medicamentosCache = [];
 let filtroActual = "todos";
@@ -75,13 +78,17 @@ async function obtenerMedicamentos() {
   try {
     const respuesta = await fetch(API_URL);
     if (!respuesta.ok) throw new Error("Error al consultar la API");
-    medicamentosCache = await respuesta.json();
+    const data = await respuesta.json();
+    medicamentosCache = Array.isArray(data) ? data : [];
     actualizarContador();
     renderizarTarjetas();
   } catch (error) {
+    medicamentosCache = [];
+    actualizarContador();
+    renderizarTarjetas();
     gridMedicamentos.innerHTML = `
       <div class="empty-state">
-        No se pudo conectar con el servidor FastAPI en ${API_URL}. Verifica que el backend esté activo.
+        No se pudo conectar con el servidor FastAPI en ${API_URL}. Verifica que el backend en Render esté activo.
       </div>
     `;
   }
@@ -185,7 +192,10 @@ formMedicamento.addEventListener("submit", async (e) => {
     alternarModoFormulario(false);
     await obtenerMedicamentos();
   } catch (error) {
-    mostrarMensaje("Error al registrar. Revisa la conexión con el backend.", true);
+    mostrarMensaje(
+      "Error al registrar. Revisa la conexión con el backend.",
+      true,
+    );
   }
 });
 
@@ -230,8 +240,86 @@ botonesFiltro.forEach((boton) => {
   });
 });
 
+async function cargarServiciosAliados() {
+  const contenedorAliados = document.getElementById("contenedor-aliados");
+  const estadoAliados = document.getElementById("estado-aliados");
+
+  if (!contenedorAliados || !estadoAliados) return;
+
+  estadoAliados.style.display = "block";
+  estadoAliados.textContent =
+    "Consultando catálogo en vivo del servidor aliado...";
+  contenedorAliados.innerHTML = "";
+
+  try {
+    const respuesta = await fetch(API_ALIADO_URL);
+
+    if (!respuesta.ok) {
+      throw new Error(
+        `El servidor aliado respondió con estado HTTP ${respuesta.status}`,
+      );
+    }
+
+    const datosExternos = await respuesta.json();
+
+    if (!Array.isArray(datosExternos) || datosExternos.length === 0) {
+      estadoAliados.textContent =
+        "El servicio aliado está en línea, pero aún no tiene registros publicados.";
+      return;
+    }
+
+    estadoAliados.style.display = "none";
+
+    const muestraAliados = datosExternos.slice(0, 4);
+
+    muestraAliados.forEach((item) => {
+      // Verifica en el Response Body de Swagger (/pacientes) que las llaves coincidan exactamente
+      const titulo = item.nombre_mascota || item.nombre || "Paciente Aliado";
+      const especie = item.especie || "No especificada";
+      const motivo =
+        item.motivo_consulta || item.descripcion || "Atención veterinaria";
+      const imagen =
+        item.imagen_url ||
+        "https://via.placeholder.com/300x180?text=Clinica+Huellas";
+
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "card tarjeta-aliada";
+      tarjeta.innerHTML = `
+        <div>
+          <span class="etiqueta-origen">Aliado Externo</span>
+          <img
+            src="${imagen}"
+            alt="${titulo}"
+            class="card-img"
+            onerror="this.src='https://via.placeholder.com/300x180?text=Sin+Imagen'"
+          />
+          <div class="card-top">
+            <h3 class="card-title">${titulo}</h3>
+          </div>
+          <p class="card-lab"><strong>Especie:</strong> ${especie}</p>
+          <p class="card-lab"><strong>Motivo:</strong> ${motivo}</p>
+        </div>
+      `;
+      contenedorAliados.appendChild(tarjeta);
+    });
+  } catch (error) {
+    console.error("Error de interoperabilidad con API aliada:", error);
+    estadoAliados.style.display = "block";
+    estadoAliados.innerHTML = `
+      No fue posible cargar los servicios aliados en este momento
+      (el servidor externo puede estar iniciando).
+      <br><small>Detalle técnico: ${error.message}</small>
+    `;
+  }
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   alternarModoFormulario(false);
   obtenerMedicamentos();
+  cargarServiciosAliados();
+
+  const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
+  if (btnRecargarAliados) {
+    btnRecargarAliados.addEventListener("click", cargarServiciosAliados);
+  }
 });
