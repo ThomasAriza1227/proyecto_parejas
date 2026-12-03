@@ -1,9 +1,9 @@
-const BASE_URL = "https://proyecto-parejas.onrender.com"; 
+const BASE_URL = "https://proyecto-parejas.onrender.com";
 const API_URL = `${BASE_URL}/medicamentos`;
 const API_ALIADO_URL =
   "https://clinica-vet-huellas-nube.onrender.com/pacientes";
 
-
+const URL_VERCEL_ALIADO = "";
 let medicamentosCache = [];
 let filtroActual = "todos";
 
@@ -32,7 +32,7 @@ const IMAGEN_RESPALDO =
     '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180" viewBox="0 0 300 180">' +
       '<rect width="300" height="180" fill="#e2e8f0"/>' +
       '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="16">Sin Imagen</text>' +
-    "</svg>"
+      "</svg>",
   );
 
 function alternarModoFormulario(mostrar) {
