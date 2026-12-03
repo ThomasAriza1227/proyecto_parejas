@@ -1,10 +1,8 @@
-const BASE_URL = "https://proyecto-parejas.onrender.com"; // Verifica que sea tu URL exacta en Render
+const BASE_URL = "https://proyecto-parejas.onrender.com"; 
 const API_URL = `${BASE_URL}/medicamentos`;
 const API_ALIADO_URL =
   "https://clinica-vet-huellas-nube.onrender.com/pacientes";
 
-// Si el aliado te comparte su enlace de Vercel, pégalo aquí (sin / al final)
-const URL_VERCEL_ALIADO = "";
 
 let medicamentosCache = [];
 let filtroActual = "todos";
