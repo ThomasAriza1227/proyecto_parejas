@@ -1,7 +1,10 @@
-const BASE_URL = "https://proyecto-parejas.onrender.com"; // Cámbiala por la URL exacta de tu servicio en Render
+const BASE_URL = "https://proyecto-parejas.onrender.com"; // Verifica que sea tu URL exacta en Render
 const API_URL = `${BASE_URL}/medicamentos`;
 const API_ALIADO_URL =
   "https://clinica-vet-huellas-nube.onrender.com/pacientes";
+
+// Si el aliado te comparte su enlace de Vercel, pégalo aquí (sin / al final)
+const URL_VERCEL_ALIADO = "";
 
 let medicamentosCache = [];
 let filtroActual = "todos";
@@ -17,6 +20,7 @@ const subtituloFiltro = document.getElementById("subtitulo-filtro");
 const botonesFiltro = document.querySelectorAll(".nav-btn[data-filter]");
 const btnIrRegistro = document.getElementById("btn-ir-registro");
 const btnCancelar = document.getElementById("btn-cancelar");
+const btnCerrarModal = document.getElementById("btn-cerrar-modal");
 
 const formatoMoneda = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -24,7 +28,14 @@ const formatoMoneda = new Intl.NumberFormat("es-CO", {
   maximumFractionDigits: 0,
 });
 
-const btnCerrarModal = document.getElementById("btn-cerrar-modal");
+const IMAGEN_RESPALDO =
+  "data:image/svg+xml;charset=UTF-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180" viewBox="0 0 300 180">' +
+      '<rect width="300" height="180" fill="#e2e8f0"/>' +
+      '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="16">Sin Imagen</text>' +
+    "</svg>"
+  );
 
 function alternarModoFormulario(mostrar) {
   const controles = seccionFormulario.querySelectorAll("input, button");
@@ -130,15 +141,19 @@ function renderizarTarjetas() {
       const esFormula = Boolean(med.requiere_formula);
       const badgeClase = esFormula ? "badge-formula" : "badge-libre";
       const badgeTexto = esFormula ? "Bajo Fórmula" : "Venta Libre";
+      const imagenMed =
+        med.imagen_url && med.imagen_url.startsWith("http")
+          ? med.imagen_url
+          : IMAGEN_RESPALDO;
 
       return `
         <article class="card">
           <div>
             <img
-              src="${med.imagen_url}"
+              src="${imagenMed}"
               alt="${med.nombre}"
               class="card-img"
-              onerror="this.src='https://via.placeholder.com/300x180?text=Sin+Imagen'"
+              onerror="this.onerror=null; this.src='${IMAGEN_RESPALDO}'"
             />
             <div class="card-top">
               <h3 class="card-title">${med.nombre}</h3>
@@ -273,14 +288,20 @@ async function cargarServiciosAliados() {
     const muestraAliados = datosExternos.slice(0, 4);
 
     muestraAliados.forEach((item) => {
-      // Verifica en el Response Body de Swagger (/pacientes) que las llaves coincidan exactamente
       const titulo = item.nombre_mascota || item.nombre || "Paciente Aliado";
       const especie = item.especie || "No especificada";
       const motivo =
         item.motivo_consulta || item.descripcion || "Atención veterinaria";
-      const imagen =
-        item.imagen_url ||
-        "https://via.placeholder.com/300x180?text=Clinica+Huellas";
+
+      let imagen = IMAGEN_RESPALDO;
+
+      if (item.imagen_url) {
+        if (item.imagen_url.startsWith("http")) {
+          imagen = item.imagen_url;
+        } else if (URL_VERCEL_ALIADO) {
+          imagen = `${URL_VERCEL_ALIADO}/${item.imagen_url.replace(/^\/+/, "")}`;
+        }
+      }
 
       const tarjeta = document.createElement("article");
       tarjeta.className = "card tarjeta-aliada";
@@ -291,7 +312,7 @@ async function cargarServiciosAliados() {
             src="${imagen}"
             alt="${titulo}"
             class="card-img"
-            onerror="this.src='https://via.placeholder.com/300x180?text=Sin+Imagen'"
+            onerror="this.onerror=null; this.src='${IMAGEN_RESPALDO}'"
           />
           <div class="card-top">
             <h3 class="card-title">${titulo}</h3>
